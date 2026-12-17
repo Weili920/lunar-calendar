@@ -8,10 +8,14 @@
   :root {
     --bg: #0e1014;           /* = main.cpp kBg */
     --card: #1b1e25;
+    --card2: #22262e;
     --line: #2a2e36;
     --ink: #e8ebf0;
     --muted: #8a909b;
     --accent: #c0392b;
+    --accent-ink: #ff8f80;   /* the accent as text on the dark background */
+    --term: #6cc7a8;
+    --sat: #8ab4ff;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -21,20 +25,88 @@
   body.loading { visibility: hidden; }
   button, input, select { font: inherit; color: inherit; }
   [hidden] { display: none !important; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; }
-  header h1 { margin: 0; font-size: 16px; font-weight: 650; }
-  main { flex: 1; display: grid; place-items: center; padding: 20px; }
-  .card { max-width: 460px; padding: 22px 24px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: center; }
-  .card h2 { margin: 0 0 6px; font-size: 20px; }
-  .card p { margin: 0; color: var(--muted); }
-  select { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: #15181d; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+  select, input { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: #15181d; }
+  select { cursor: pointer; }
   select option { background: var(--card); }
+  input { width: 66px; -webkit-user-select: text; user-select: text; }
+  .btn { padding: 4px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card2); cursor: pointer; }
+  .btn:hover:not(:disabled) { border-color: #3a404b; background: #282c35; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .icon { width: 32px; padding: 4px 0; font-size: 16px; line-height: 1.2; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 12px 18px 10px; }
+  header h1 { margin: 0 auto 0 0; font-size: 16px; font-weight: 650; }
+  main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(262px, 31vw, 330px); gap: 14px; padding: 0 18px 16px; }
+
+  /* the month */
+  #cal { display: flex; flex-direction: column; min-height: 0; }
+  .calhead { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  #monthInfo { flex: 1; min-width: 0; text-align: right; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 24px repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .wd { text-align: center; font-size: 12px; color: var(--muted); align-self: center; }
+  .wd.sun { color: var(--accent-ink); }
+  .wd.sat { color: var(--sat); }
+  .cell { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 0; min-height: 0;
+          padding: 2px; border-radius: 10px; border: 1px solid transparent; background: var(--card); cursor: pointer; overflow: hidden; }
+  .cell:hover { border-color: #3a404b; }
+  .cell .g { font-size: 19px; font-weight: 600; line-height: 1.15; }
+  .cell .l, .cell .x { font-size: 12px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .cell .l { color: var(--muted); }
+  .cell .l.first { color: var(--ink); }
+  .cell .x { font-size: 11px; }
+  .cell .x.fest { color: var(--accent-ink); }
+  .cell .x.term { color: var(--term); }
+  .cell.sun .g { color: var(--accent-ink); }
+  .cell.sat .g { color: var(--sat); }
+  .cell.other { background: transparent; opacity: .45; }
+  .cell.today { border-color: var(--accent-ink); }
+  .cell.sel { background: rgba(192, 57, 43, .28); border-color: var(--accent); }
+  .cell.today.sel { border-color: var(--accent-ink); }
+
+  /* the side panel */
+  aside { display: flex; flex-direction: column; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .tabs { display: flex; gap: 2px; padding: 6px; border-bottom: 1px solid var(--line); }
+  .tabs button { flex: 1; padding: 5px 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] { background: var(--card2); color: var(--ink); font-weight: 600; }
+  .panel { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; }
+  .hero { margin-bottom: 12px; }
+  .big { font-size: 20px; font-weight: 650; line-height: 1.3; }
+  .sub { color: var(--muted); }
+  .lunarBox { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--card2); }
+  .lbig { font-size: 26px; font-weight: 650; color: var(--accent-ink); line-height: 1.3; }
+  dl { margin: 0 0 12px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; }
+  dt { color: var(--muted); white-space: nowrap; }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  dd .term { color: var(--term); }
+  dd .fest { color: var(--accent-ink); }
+  .seg { display: flex; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 9px; padding: 2px; background: #15181d; }
+  .seg button { flex: 1; padding: 4px 0; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+  .seg button[aria-checked="true"] { background: var(--card2); color: var(--ink); font-weight: 600; }
+  .pick { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+  .pick input, .pick select { width: 100%; min-width: 0; }
+  .err { margin: 0 0 10px; color: var(--accent-ink); min-height: 0; }
+  .err:empty { display: none; }
+  .note { margin: 0; font-size: 12px; color: var(--muted); }
+  .foot { padding: 6px 16px 8px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--line); }
+
+  #toast { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 7px 14px;
+           border-radius: 9px; background: #23272f; border: 1px solid #3a404b; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+  #toast.bad { background: #3a1f22; border-color: rgba(240,104,106,.5); }
+  @media (max-height: 600px) {
+    .cell .g { font-size: 16px; }
+    .cell .l, .cell .x { font-size: 11px; line-height: 1.2; }
+  }
 </style>
 </head>
 <body class="loading">
 <header>
   <h1 data-t="appName"></h1>
+  <select id="week" aria-label="Week">
+    <option value="0" data-t="weekSun"></option>
+    <option value="1" data-t="weekMon"></option>
+  </select>
   <select id="lang" aria-label="Language">
     <option value="auto" data-t="langAuto"></option>
     <option value="en">English</option>
@@ -42,19 +114,141 @@
   </select>
 </header>
 <main>
-  <div class="card">
-    <h2 id="hello"></h2>
-    <p data-t="startHere"></p>
-  </div>
+  <section id="cal">
+    <div class="calhead">
+      <button class="btn icon" id="prev" data-tip="prevMonth">‹</button>
+      <select id="year" data-tip="yearLabel"></select>
+      <select id="month" data-tip="monthLabel"></select>
+      <button class="btn icon" id="next" data-tip="nextMonth">›</button>
+      <button class="btn" id="today" data-t="today"></button>
+      <span id="monthInfo"></span>
+    </div>
+    <div id="grid" role="grid"></div>
+  </section>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-day" data-tab="day" data-t="tabDay"></button>
+      <button role="tab" id="tab-convert" data-tab="convert" data-t="tabConvert"></button>
+      <button role="tab" id="tab-age" data-tab="age" data-t="tabAge"></button>
+    </div>
+    <div class="panel" id="p-day" role="tabpanel">
+      <div class="hero">
+        <div class="big" id="dDate"></div>
+        <div class="sub" id="dWeek"></div>
+      </div>
+      <div class="lunarBox">
+        <div class="lbig" id="dLunar"></div>
+        <div class="sub" id="dLunarYear"></div>
+      </div>
+      <dl id="dRows"></dl>
+      <button class="btn" id="copy" data-t="copy"></button>
+    </div>
+    <div class="panel" id="p-convert" role="tabpanel" hidden>
+      <div class="seg" role="radiogroup" id="cvKind">
+        <button role="radio" data-kind="solar" data-t="fromSolar"></button>
+        <button role="radio" data-kind="lunar" data-t="fromLunar"></button>
+      </div>
+      <div class="pick" id="cvPick"></div>
+      <p class="err" id="cvErr"></p>
+      <dl id="cvOut"></dl>
+      <button class="btn" id="cvShow" data-t="showOnCalendar"></button>
+    </div>
+    <div class="panel" id="p-age" role="tabpanel" hidden>
+      <div class="seg" role="radiogroup" id="agKind">
+        <button role="radio" data-kind="solar" data-t="solarBirthday"></button>
+        <button role="radio" data-kind="lunar" data-t="lunarBirthday"></button>
+      </div>
+      <div class="pick" id="agPick"></div>
+      <p class="err" id="agErr"></p>
+      <dl id="agOut"></dl>
+      <p class="note" data-t="ageNote"></p>
+    </div>
+    <div class="foot" id="foot"></div>
+  </aside>
 </main>
+<div id="toast" hidden></div>
 <script>
 'use strict';
 // ---------- core (pure: no DOM) ----------
 // tests/core.test.js runs this part (from the line above to the "page" line): keep it free of the
 // DOM and of chrome.webview. Don't change the two marker lines.
 const WORDS = {
-  en: { appName: 'Lunar Calendar', langAuto: 'Same as Windows', hello: 'Hello from {1}', startHere: 'Your app starts here: edit src/ui.html.' },
-  'zh-TW': { appName: '國曆農曆換算', langAuto: '跟隨 Windows', hello: '{1}，你好', startHere: '從這裡開始：編輯 src/ui.html。' },
+  en: {
+    appName: 'Lunar Calendar', langAuto: 'Same as Windows', weekSun: 'Weeks start on Sunday', weekMon: 'Weeks start on Monday',
+    prevMonth: 'Previous month (Page Up)', nextMonth: 'Next month (Page Down)', today: 'Today', yearLabel: 'Year', monthLabel: 'Month',
+    tabDay: 'Day', tabConvert: 'Convert', tabAge: 'Age',
+    yearOpt: '{1}', dayOpt: '{1}', monthTitle: '{2} {1}',
+    solarFull: '{4}, {2} {3}, {1}', dateOnly: '{2} {3}, {1}', lunarShort: '{1}, day {2}', roc: 'ROC year {1}', rocBefore: '{1} years before the ROC',
+    lunarMonth: 'Month {1}', lunarLeapMonth: 'Leap month {1}', cellMonth: 'M{1}', cellLeap: 'Leap {1}',
+    lunarFull: '{2}, day {3} · {1} year', lunarYear: '{1} year · {2}', yearZodiac: '{1} ({2})',
+    bigMonth: '30-day month', smallMonth: '29-day month',
+    rowGanzhi: 'Stems & branches', ganzhiLine: 'Year {1} · day {2}', rowTerm: 'Solar term', rowNextTerm: 'Next term',
+    rowFestival: 'Festivals', none: '—', termDate: '{1}, {2}',
+    isToday: 'today', isTomorrow: 'tomorrow', inDays: 'in {1} days',
+    copy: 'Copy', copied: 'Copied', copyFail: "Couldn't copy",
+    sep: ' | ', and: ', ', sumLunar: 'Lunar: {1}', sumZodiac: 'Zodiac: {1}', sumTerm: 'Solar term: {1}',
+    fromSolar: 'From Gregorian', fromLunar: 'From lunar', eraAd: 'AD', eraRoc: 'ROC', showOnCalendar: 'Show on the calendar',
+    rowSolar: 'Gregorian', rowRoc: 'ROC', rowLunar: 'Lunar', rowZodiac: 'Zodiac',
+    solarBirthday: 'Gregorian birthday', lunarBirthday: 'Lunar birthday',
+    rowAge: 'Age', ageValue: '{1}', rowNominal: 'Nominal age (虛歲)', rowBornSolar: 'Born (Gregorian)', rowBornLunar: 'Born (lunar)',
+    rowNextSolar: 'Next birthday', rowNextLunar: 'Next lunar birthday', nextOn: '{1} ({2})',
+    ageNote: 'Counted to today. Nominal age is 1 at birth and adds a year at every Lunar New Year. A leap-month birthday is kept in the regular month of the same number; the 30th falls back to the 29th in a 29-day month; 29 February to 1 March in common years.',
+    errYear: 'Enter a year from 1900 to 2101 (ROC 1 to 190).', errRoc: 'ROC year 1 is 1912.',
+    errRange: 'Dates from 1900-01-31 to 2101-01-28 only.', errFuture: 'That birthday is after today.',
+    range: 'Lunar dates 1900-01-31 to 2101-01-28; solar terms 1901 to 2100.',
+    wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    wdLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    lunarNums: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+    zodiac: ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'],
+    terms: ['Minor Cold', 'Major Cold', 'Start of Spring', 'Rain Water', 'Awakening of Insects', 'Spring Equinox', 'Qingming',
+      'Grain Rain', 'Start of Summer', 'Grain Buds', 'Grain in Ear', 'Summer Solstice', 'Minor Heat', 'Major Heat',
+      'Start of Autumn', 'End of Heat', 'White Dew', 'Autumn Equinox', 'Cold Dew', 'Frost Descent', 'Start of Winter',
+      'Minor Snow', 'Major Snow', 'Winter Solstice'],
+    f_spring: 'Lunar New Year', f_tiangong: "Jade Emperor's Birthday", f_lantern: 'Lantern Festival', f_toya: 'Earth God (Touya)',
+    f_dragon: 'Dragon Boat Festival', f_qixi: 'Qixi', f_ghost: 'Ghost Festival', f_moon: 'Mid-Autumn Festival',
+    f_double9: 'Double Ninth', f_laba: 'Laba', f_weiya: 'Weiya', f_kitchen: 'Kitchen God departs', f_eve: "Lunar New Year's Eve",
+    g_newYear: "New Year's Day", g_peace: 'Peace Memorial Day', g_women: "Women's Day", g_arbor: 'Arbor Day', g_youth: 'Youth Day',
+    g_children: "Children's Day", g_labor: 'Labor Day', g_mother: "Mother's Day", g_father: "Father's Day",
+    g_teacher: "Teachers' Day", g_national: 'National Day', g_retro: 'Retrocession Day', g_constitution: 'Constitution Day',
+    g_christmas: 'Christmas',
+  },
+  'zh-TW': {
+    appName: '國曆農曆換算', langAuto: '跟隨 Windows', weekSun: '週日開始', weekMon: '週一開始',
+    prevMonth: '上個月（Page Up）', nextMonth: '下個月（Page Down）', today: '今天', yearLabel: '年', monthLabel: '月',
+    tabDay: '這一天', tabConvert: '換算', tabAge: '年紀',
+    yearOpt: '{1} 年', dayOpt: '{1} 日', monthTitle: '{1} 年 {2}',
+    solarFull: '{1}年{2}{3}日 {4}', dateOnly: '{1}年{2}{3}日', lunarShort: '{1}{2}', roc: '民國 {1} 年', rocBefore: '民國前 {1} 年',
+    lunarMonth: '{1}月', lunarLeapMonth: '閏{1}月', cellMonth: '{1}月', cellLeap: '閏{1}月',
+    lunarFull: '{1}年 {2}{3}', lunarYear: '{1}年 · 生肖{2}', yearZodiac: '{1}年（{2}）',
+    bigMonth: '大月（30 天）', smallMonth: '小月（29 天）',
+    rowGanzhi: '干支', ganzhiLine: '{1}年 {2}日', rowTerm: '節氣', rowNextTerm: '下個節氣',
+    rowFestival: '節日', none: '—', termDate: '{1} {2}',
+    isToday: '今天', isTomorrow: '明天', inDays: '還有 {1} 天',
+    copy: '複製', copied: '已複製', copyFail: '無法複製',
+    sep: '｜', and: '、', sumLunar: '農曆 {1}', sumZodiac: '生肖 {1}', sumTerm: '節氣 {1}',
+    fromSolar: '從國曆', fromLunar: '從農曆', eraAd: '西元', eraRoc: '民國', showOnCalendar: '在日曆上顯示',
+    rowSolar: '國曆', rowRoc: '民國', rowLunar: '農曆', rowZodiac: '生肖',
+    solarBirthday: '國曆生日', lunarBirthday: '農曆生日',
+    rowAge: '足歲', ageValue: '{1} 歲', rowNominal: '虛歲', rowBornSolar: '國曆生日', rowBornLunar: '農曆生日',
+    rowNextSolar: '下次國曆生日', rowNextLunar: '下次農曆生日', nextOn: '{1}（{2}）',
+    ageNote: '以今天計算。虛歲出生就是 1 歲，每過一次農曆新年加 1 歲。閏月出生的，農曆生日算在同數字的月份（閏六月算六月）；三十出生遇小月算廿九；2 月 29 日出生在平年算 3 月 1 日。',
+    errYear: '請輸入 1900 到 2101 年（民國 1 到 190 年）。', errRoc: '民國元年是 1912 年。',
+    errRange: '只能換算 1900-01-31 到 2101-01-28 的日期。', errFuture: '生日在今天之後。',
+    range: '農曆 1900-01-31 到 2101-01-28；節氣 1901 到 2100 年。',
+    wd: ['日', '一', '二', '三', '四', '五', '六'],
+    wdLong: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'],
+    months: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+    lunarNums: ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'],
+    zodiac: ['鼠', '牛', '虎', '兔', '龍', '蛇', '馬', '羊', '猴', '雞', '狗', '豬'],
+    terms: ['小寒', '大寒', '立春', '雨水', '驚蟄', '春分', '清明', '穀雨', '立夏', '小滿', '芒種', '夏至',
+      '小暑', '大暑', '立秋', '處暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'],
+    f_spring: '春節', f_tiangong: '天公生', f_lantern: '元宵節', f_toya: '頭牙', f_dragon: '端午節', f_qixi: '七夕',
+    f_ghost: '中元節', f_moon: '中秋節', f_double9: '重陽節', f_laba: '臘八', f_weiya: '尾牙', f_kitchen: '送神', f_eve: '除夕',
+    g_newYear: '元旦', g_peace: '和平紀念日', g_women: '婦女節', g_arbor: '植樹節', g_youth: '青年節', g_children: '兒童節',
+    g_labor: '勞動節', g_mother: '母親節', g_father: '父親節', g_teacher: '教師節', g_national: '國慶日', g_retro: '光復節',
+    g_constitution: '行憲紀念日', g_christmas: '聖誕節',
+  },
 };
 let lang = 'en';
 function setLanguage(l) { lang = Object.prototype.hasOwnProperty.call(WORDS, l) ? l : 'en'; }
@@ -63,36 +257,578 @@ function tr(key, ...args) {
   if (s === undefined) return key;
   return s.replace(/\{(\d)\}/g, (m, i) => (args[i - 1] === undefined ? m : String(args[i - 1])));
 }
+function list(key) { return WORDS[lang][key] || WORDS.en[key]; }
+
+// The calendar, made by tools/gen-lunar.mjs (node tools/gen-lunar.mjs --write rewrites these lines).
+// LUNAR_YEARS: 5 hex digits a year from FIRST_YEAR; bits 15..4 are months 1..12 (1 = 30 days),
+// the low 4 bits the leap month (0: none), bit 16 the leap month's length. SOLAR_TERMS: 24 digits
+// a year from FIRST_YEAR + 1, 小寒 to 冬至: the day of the month minus TERM_BASE.
+const FIRST_YEAR = 1900;
+const LUNAR_START = '1900-01-31';  // 正月初一 of 1900
+const LUNAR_YEARS = '04bd804ae00a570054d50d2600d95016554056a009ad0055d204ae00a5b60a4d00d2501d2550b5400d6a00ada2095b014977049700a4b00b4b506a5006d401ab5402b6009570052f204970065660d4a00ea5016a9505ad002b60186e3092e01c8d70c9500d4a01d8a60b550056a01a5b4025d0092d00d2b20a9500b55706ca00b5501535504da00a5b014573052b00a9a80e95006aa00aea60ab5004b600aae40a570052600f2630d95005b57056a0096d004dd504ad00a4d00d4d40d2500d5580b5400b6a0195a6095b0049b00a9740a4b00b27a06a5006d400af460ab600957004af504970064b0074a30ea5006b5805ac00ab60096d5092e00c9600d9540d4a00da5007552056a00abb7025d0092d00cab50a9500b4a00baa40ad50055d904ba00a5b015176052b00a9300795406aa00ad5005b5204b600a6e60a4e00d2600ea650d53005aa0076a3096d004afb04ad00a4d01d0b60d2500d5200dd450b5a0056d0055b2049b00a5770a4b00aa501b25506d200ada014b6309370049f804970064b0168a60ea5006b201a6c40aae0092e00d2e30c9600d5570d4a00da5005d55056a00a6d0055d4052d00a9b80a9500b4a00b6a60ad50055a00aba40a5b0052b00b273069300733706aa00ad5014b5504b600a570054e40d2600e9680d5200daa016aa6056d004ae00a9d40a4d00d1500f2520d520';
+const TERM_BASE = [4, 19, 3, 18, 4, 19, 4, 19, 4, 20, 4, 20, 6, 22, 6, 22, 6, 22, 7, 22, 6, 21, 6, 21];
+const SOLAR_TERMS = '221122122222212222222221222122222232222222222222222233223232223232222222322222112122112121222211221122122222212222222221222122222222222222222222222233223232223232222222322222112122112121222211211122122222212222222221222122222222222222222222222233222232223232222222222222112122112121122111211122122222212221222221221122122222222222222222222223222232222232222222222222112122112121122111211122122122212221222211221122122222222222222221222223222232222232222222222222112122112121122111211122112122212221222211221122122222222222222221222122222232222232222222222222112122112121122111211122112122212221222211221122122222212222222221222122222232222222222222222222112121112121111111211122112122112121222211221122122222212222222221222122222232222222222222222222112121112121111111211122112122112121222211221122122222212222222221222122222222222222222222222222112121112121111111211122112122112121222211221122122222212222222221222122222222222222222222222222112121112121111111211122112122112121222211221122122222212222222221222122222222222222222222222222111121112121111111211122112122112121122111211122122222212221222221221122122222222222222222222212111121111121111111111122112122112121122111211122112122212221222221221122122222222222222222222212111121111121111111111122112122112121122111211122112122212221222211221122122222212222222221222211111121111121111111111122112122112121122111211122112122112121222211221122122222212222222221222111111121111111111111111122112121112121111111211122112122112121222211221122122222212222222221222111111121111111111111111122112121112121111111211122112122112121222211221122122222212222222221222111111111111111111111111122112121112121111111211122112122112121222211221122122222212222222221222111111111111111111111111122111121112121111111211122112122112121222211221122122222212221222221222111011111111111111111111122111121111121111111211122112122112121122211221122122122212221222221222111011111111111111111111122111121111121111111211122112122112121122111211122112122212221222221221111011111101111111111111112111121111121111111111122112122112121122111211122112122112221222211221111011111101111111110111111111121111111111111111122112121112121122111211122112122112121222211221111011111101111111110111011111121111111111111111122112121112121111111211122112122112121222211221111011111101111111110111011111111111111111111111122112121112121111111211122112122112121222211221111011111101111111110111011111111111111111111111122112121112121111111211122112122112121222211221111011111101111111110111011111111111111111111111122111121111121111111211122112122112121222211221111011111101110111110111011011111111111111111111122111121111121111111211122112122112121122211221111011011101110111110111011011111101111111111111122111121111121111111211122112122112121122111211111001011101110111110110011011111101111111111111112111121111121111111111122112121112121122111211111001011001010111110110011011111101111111110111111111121111111111111111122112121112121122111211111001011001010111100110011011111101111111110111011111111111111111111111122112121112121111111211111001011001010111100110011011111101111111110111011111111111111111111111122112121112121111111211111001011001010111100110011011111101111111110111011111111111111111111111122111121111121111111211111001011001010111100110011011111101111111110111011111111111111111111111122111121111121111111211111001011001010111100110011011011101110111110111011011111111111111111111122111121111121111111211111001011001010011100110011001011101110111110111011011111101111111111111122111121111121111111211111001010001010011000100011001011001010111110110011011111101111111111111111111121111111111111111111001010001010011000100011001011001010111110110011011111101111111111111111111111111111111111111111001010001010011000100011001011001010111100110011011111101111111110111111111111111111111111111111001010001010000000100011001011001010111100110011011111101111111110111011111111111111111111111111001010001010000000100011001011001010111100110011011111101111111110111011111111111111111111111111000010000010000000100011001011001010111100110011011011101110111110111011111111111111111111111111000010000010000000100011001011001010011100110011011011101110111110111011011111101111111111111111000010000010000000100011001011001010011100110011001011001110111110111011011111101111111111111111000010000010000000100011001010001010011000110011001011001010111110110011011111101111111111111100000010000000000000000011001010001010011000100011001011001010111110110011011111101111111111111100000000000000000000000011001010001010011000100011001011001010111100110011011111101111111110111100000000000000000000000011001010001010000000100011001011001010111100110011011111101111111110111000000000000000000000000011001010000010000000100011001011001010111100110011011111101111111110111011111111111111111111';  // 1901-2100
+
+// Days are counted from 1970-01-01 (day 0), in the calendar's own time zone.
+function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+function fromDayNum(n) { const t = new Date(n * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+function weekday(n) { return ((n % 7) + 11) % 7; }  // 0 Sunday; day 0 was a Thursday
+function isLeapYear(y) { return y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0); }
+function monthLength(y, m) { return [31, isLeapYear(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+function validSolar(y, m, d) { return Number.isInteger(y) && Number.isInteger(m) && m >= 1 && m <= 12 && Number.isInteger(d) && d >= 1 && d <= monthLength(y, m); }
+
+let YEARS = null;
+// The lunar years: { year, start (day of 正月初一), leap, days, months: [{ month, leap, days }] }.
+function lunarYears() {
+  if (YEARS) return YEARS;
+  const [y0, m0, d0] = LUNAR_START.split('-').map(Number);
+  let start = dayNum(y0, m0, d0);
+  YEARS = [];
+  for (let i = 0; i * 5 < LUNAR_YEARS.length; i++) {
+    const v = parseInt(LUNAR_YEARS.slice(i * 5, i * 5 + 5), 16), leap = v & 15, months = [];
+    for (let m = 1; m <= 12; m++) {
+      months.push({ month: m, leap: false, days: v & (0x8000 >> (m - 1)) ? 30 : 29 });
+      if (m === leap) months.push({ month: m, leap: true, days: v & 0x10000 ? 30 : 29 });
+    }
+    const days = months.reduce((s, x) => s + x.days, 0);
+    YEARS.push({ year: FIRST_YEAR + i, start, leap, days, months });
+    start += days;
+  }
+  return YEARS;
+}
+// The first and last day with a lunar date.
+function lunarRange() {
+  const ys = lunarYears(), last = ys[ys.length - 1];
+  return { min: ys[0].start, max: last.start + last.days - 1 };
+}
+function lunarMonths(year) { const y = lunarYears()[year - FIRST_YEAR]; return y ? y.months : null; }
+
+// Day n as a lunar date { year, month, leap, day, days (the month's length) }, or null outside the table.
+function toLunar(n) {
+  const ys = lunarYears(), r = lunarRange();
+  if (!(n >= r.min && n <= r.max)) return null;
+  let i = Math.min(ys.length - 1, Math.floor((n - r.min) / 365.25));
+  while (ys[i].start > n) i--;
+  while (n >= ys[i].start + ys[i].days) i++;
+  let k = n - ys[i].start;
+  for (const m of ys[i].months) {
+    if (k < m.days) return { year: ys[i].year, month: m.month, leap: m.leap, day: k + 1, days: m.days };
+    k -= m.days;
+  }
+  return null;
+}
+
+// The day of a lunar date, or null if there's no such date.
+function fromLunar(year, month, leap, day) {
+  const y = lunarYears()[year - FIRST_YEAR];
+  if (!y) return null;
+  let n = y.start;
+  for (const m of y.months) {
+    if (m.month === month && m.leap === !!leap) return Number.isInteger(day) && day >= 1 && day <= m.days ? n + day - 1 : null;
+    n += m.days;
+  }
+  return null;
+}
+
+// The days of Gregorian year y's 24 solar terms (小寒 first), or null outside the table.
+function termsOf(y) {
+  const i = y - FIRST_YEAR - 1;
+  if (!(Number.isInteger(i) && i >= 0 && (i + 1) * 24 <= SOLAR_TERMS.length)) return null;
+  const out = [];
+  for (let k = 0; k < 24; k++) out.push(dayNum(y, (k >> 1) + 1, TERM_BASE[k] + Number(SOLAR_TERMS[i * 24 + k])));
+  return out;
+}
+// The solar term on day n (0 小寒 ... 23 冬至), or -1.
+function termOn(n) { const t = termsOf(fromDayNum(n).y); return t ? t.indexOf(n) : -1; }
+// The first solar term after day n: { index, day }, or null.
+function nextTerm(n) {
+  const y = fromDayNum(n).y;
+  for (const yy of [y, y + 1]) {
+    const t = termsOf(yy), k = t ? t.findIndex(d => d > n) : -1;
+    if (k >= 0) return { index: k, day: t[k] };
+  }
+  return null;
+}
+
+// The sexagenary cycle: index 0 is 甲子. Year y is index y - 4; day 1949-10-01 was a 甲子 day.
+const STEMS = '甲乙丙丁戊己庚辛壬癸', BRANCHES = '子丑寅卯辰巳午未申酉戌亥';
+const STEMS_EN = ['Jia', 'Yi', 'Bing', 'Ding', 'Wu', 'Ji', 'Geng', 'Xin', 'Ren', 'Gui'];
+const BRANCHES_EN = ['zi', 'chou', 'yin', 'mao', 'chen', 'si', 'wu', 'wei', 'shen', 'you', 'xu', 'hai'];
+function cycleName(i) {
+  i = ((i % 60) + 60) % 60;
+  return lang === 'zh-TW' ? STEMS[i % 10] + BRANCHES[i % 12] : STEMS_EN[i % 10] + BRANCHES_EN[i % 12];
+}
+function yearCycle(year) { return cycleName(year - 4); }
+function dayCycle(n) { return cycleName(n - dayNum(1949, 10, 1)); }
+function zodiac(year) { return list('zodiac')[(((year - 4) % 12) + 12) % 12]; }
+
+// Festivals: lunar ones (regular months only), then Gregorian ones (Taiwan).
+const LUNAR_FESTIVALS = {
+  '1-1': 'f_spring', '1-9': 'f_tiangong', '1-15': 'f_lantern', '2-2': 'f_toya', '5-5': 'f_dragon', '7-7': 'f_qixi',
+  '7-15': 'f_ghost', '8-15': 'f_moon', '9-9': 'f_double9', '12-8': 'f_laba', '12-16': 'f_weiya', '12-24': 'f_kitchen',
+};
+const SOLAR_FESTIVALS = {
+  '1-1': ['g_newYear'], '2-28': ['g_peace'], '3-8': ['g_women'], '3-12': ['g_arbor'], '3-29': ['g_youth'], '4-4': ['g_children'],
+  '5-1': ['g_labor'], '8-8': ['g_father'], '9-28': ['g_teacher'], '10-10': ['g_national'], '10-25': ['g_retro'],
+  '12-25': ['g_constitution', 'g_christmas'],
+};
+// The festivals of day n: WORDS keys, lunar ones (f_) first.
+function festivals(n) {
+  const out = [], l = toLunar(n), s = fromDayNum(n);
+  if (l && !l.leap && LUNAR_FESTIVALS[l.month + '-' + l.day]) out.push(LUNAR_FESTIVALS[l.month + '-' + l.day]);
+  const next = toLunar(n + 1);
+  if (l && next && next.month === 1 && next.day === 1 && !next.leap) out.push('f_eve');
+  out.push(...(SOLAR_FESTIVALS[s.m + '-' + s.d] || []));
+  if (s.m === 5 && weekday(n) === 0 && s.d >= 8 && s.d <= 14) out.push('g_mother');  // the second Sunday of May
+  return out;
+}
+
+// Ages for a birthday b on day `on` (b <= on).
+function fullAge(b, on) {
+  const B = fromDayNum(b), O = fromDayNum(on);
+  return O.y - B.y - (O.m < B.m || (O.m === B.m && O.d < B.d) ? 1 : 0);
+}
+function nominalAge(b, on) { const lb = toLunar(b), lo = toLunar(on); return lb && lo ? lo.year - lb.year + 1 : null; }
+// The next Gregorian birthday on or after `on` (29 February: 1 March in common years): { day, age }.
+function nextSolarBirthday(b, on) {
+  const B = fromDayNum(b), O = fromDayNum(on);
+  for (let y = O.y; y <= O.y + 1; y++) {
+    const n = B.m === 2 && B.d === 29 && !isLeapYear(y) ? dayNum(y, 3, 1) : dayNum(y, B.m, B.d);
+    if (n >= on) return { day: n, age: y - B.y };
+  }
+  return null;
+}
+// The next lunar birthday on or after `on`: kept in the regular month of the same number, the 30th
+// falling back to the 29th. { day } or null past the table.
+function nextLunarBirthday(b, on) {
+  const lb = toLunar(b), lo = toLunar(on);
+  if (!lb || !lo) return null;
+  for (let y = lo.year; y <= lo.year + 1; y++) {
+    const m = (lunarMonths(y) || []).find(x => x.month === lb.month && !x.leap);
+    const n = m ? fromLunar(y, lb.month, false, Math.min(lb.day, m.days)) : null;
+    if (n !== null && n >= on) return { day: n };
+  }
+  return null;
+}
+
+// Names.
+const ZH_NUM = '一二三四五六七八九十';
+function lunarDayName(d) {
+  if (lang !== 'zh-TW') return String(d);
+  if (d <= 10) return '初' + ZH_NUM[d - 1];
+  if (d < 20) return '十' + ZH_NUM[d - 11];
+  if (d === 20) return '二十';
+  if (d < 30) return '廿' + ZH_NUM[d - 21];
+  return '三十';
+}
+function lunarMonthName(m, leap) { return tr(leap ? 'lunarLeapMonth' : 'lunarMonth', list('lunarNums')[m - 1]); }
+// What a calendar cell shows under the day: the month on the 1st, else the day.
+function cellLunarText(l) {
+  if (!l) return '';
+  return l.day === 1 ? tr(l.leap ? 'cellLeap' : 'cellMonth', list('lunarNums')[l.month - 1]) : lunarDayName(l.day);
+}
+function lunarText(l) { return tr('lunarFull', yearCycle(l.year), lunarMonthName(l.month, l.leap), lunarDayName(l.day)); }
+function solarText(n) { const s = fromDayNum(n); return tr('solarFull', s.y, list('months')[s.m - 1], s.d, list('wdLong')[weekday(n)]); }
+function rocText(y) { return y >= 1912 ? tr('roc', y - 1911) : tr('rocBefore', 1912 - y); }
+function daysAway(k) { return k === 0 ? tr('isToday') : k === 1 ? tr('isTomorrow') : tr('inDays', k); }
+function termDateText(t, from) { const s = fromDayNum(t.day); return tr('termDate', list('terms')[t.index], s.m + '/' + s.d) + (from === undefined ? '' : ' · ' + daysAway(t.day - from)); }
+
+// The month header's lunar years: 丙午年（馬）, or two when 正月 starts this month.
+function monthInfo(y, m) {
+  const a = toLunar(dayNum(y, m, 1)), b = toLunar(dayNum(y, m, monthLength(y, m)));
+  const one = l => tr('yearZodiac', yearCycle(l.year), zodiac(l.year));
+  const parts = [];
+  if (a) parts.push(one(a));
+  if (b && (!a || b.year !== a.year)) parts.push(one(b));
+  return [parts.join(' → '), rocText(y)].filter(Boolean).join(tr('sep'));
+}
+
+// Day n in one line, for copying.
+function daySummary(n) {
+  const s = fromDayNum(n), l = toLunar(n), t = termOn(n), f = festivals(n);
+  const parts = [solarText(n), rocText(s.y)];
+  if (l) parts.push(tr('sumLunar', lunarText(l)), tr('sumZodiac', zodiac(l.year)));
+  if (t >= 0) parts.push(tr('sumTerm', list('terms')[t]));
+  if (f.length) parts.push(f.map(k => tr(k)).join(tr('and')));
+  return parts.join(tr('sep'));
+}
+
+// The 42 days a month page shows, from the week that holds the 1st.
+function monthGrid(y, m, weekStart) {
+  const first = dayNum(y, m, 1), start = first - ((weekday(first) - weekStart + 7) % 7);
+  return Array.from({ length: 42 }, (_, i) => start + i);
+}
+
+// Date pickers (converter, birthday): kind solar or lunar, a year typed as AD or ROC.
+const YEAR_MIN = 1900, YEAR_MAX = 2101;
+function pickYear(text, era) {
+  const v = String(text).trim();
+  if (!/^\d{1,4}$/.test(v)) return { error: 'errYear' };
+  let y = Number(v);
+  if (era === 'roc') {
+    if (y < 1) return { error: 'errRoc' };
+    y += 1911;
+  }
+  return y >= YEAR_MIN && y <= YEAR_MAX ? { year: y } : { error: 'errYear' };
+}
+// The months a picker offers: { value ('4', or '4L' for a leap month), label }.
+function monthChoices(kind, year) {
+  if (kind === 'lunar') return (lunarMonths(year) || []).map(m => ({ value: m.month + (m.leap ? 'L' : ''), label: lunarMonthName(m.month, m.leap) }));
+  return list('months').map((label, i) => ({ value: String(i + 1), label }));
+}
+function dayCount(kind, year, value) {
+  if (kind !== 'lunar') return monthLength(year, Number(value));
+  const m = (lunarMonths(year) || []).find(x => x.month === parseInt(value, 10) && x.leap === /L$/.test(value));
+  return m ? m.days : 0;
+}
+function dayLabel(kind, d) { return kind === 'lunar' ? lunarDayName(d) : tr('dayOpt', d); }
+// A picker's date as { day } or { error }.
+function resolvePick(kind, year, value, day) {
+  const n = kind === 'lunar'
+    ? fromLunar(year, parseInt(value, 10), /L$/.test(value), day)
+    : (validSolar(year, Number(value), day) ? dayNum(year, Number(value), day) : null);
+  const r = lunarRange();
+  return n === null || n < r.min || n > r.max ? { error: 'errRange' } : { day: n };
+}
+// Day n as a picker shows it: { year, value, day }.
+function pickOf(kind, n) {
+  if (kind === 'lunar') {
+    const l = toLunar(n);
+    return l ? { year: l.year, value: l.month + (l.leap ? 'L' : ''), day: l.day } : null;
+  }
+  const s = fromDayNum(n);
+  return { year: s.y, value: String(s.m), day: s.d };
+}
 
 // ---------- page ----------
 const $ = id => document.getElementById(id);
 const host = window.chrome && window.chrome.webview;
 let B = null;  // the app's boot message
+let S = { lang: 'auto', week: 0, tab: 'day' };
+let today = 0, sel = 0, view = { y: 2000, m: 1 };
+let toastTimer = 0;
+const VIEW_MIN = YEAR_MIN * 12, VIEW_MAX = YEAR_MAX * 12 + 11;  // months, as y * 12 + (m - 1)
 
 function send(m) {
   if (host) host.postMessage(m);
-  else if (m === 'ready') setTimeout(() => receive({ t: 'boot', lang: 'auto', ui: /^zh/i.test(navigator.language) ? 'zh-TW' : 'en', version: '0.0.0' }), 0);
+  else if (m === 'ready') setTimeout(() => receive({ t: 'boot', ui: /^zh/i.test(navigator.language) ? 'zh-TW' : 'en', version: '0.0.0', settings: S, test: false }), 0);
+}
+
+function toast(text, bad) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.toggle('bad', !!bad);
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2000);
+}
+
+function todayNum() { const t = new Date(); return dayNum(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function rows(dl, items) {
+  dl.replaceChildren();
+  for (const [k, v] of items) {
+    dl.append(el('dt', '', k));
+    const dd = el('dd');
+    if (typeof v === 'string') dd.textContent = v;
+    else dd.append(...v);
+    dl.append(dd);
+  }
+}
+function festivalNodes(n) {
+  const t = termOn(n), f = festivals(n), out = [];
+  for (const k of f) out.push(el('span', 'fest', tr(k)), document.createTextNode(tr('and')));
+  out.pop();
+  return { term: t >= 0 ? [el('span', 'term', list('terms')[t])] : tr('none'), fest: out.length ? out : tr('none') };
+}
+
+// ---------- the month ----------
+const cells = [], heads = [];
+function buildGrid() {
+  const g = $('grid');
+  for (let i = 0; i < 7; i++) { const h = el('div', 'wd'); h.setAttribute('role', 'columnheader'); heads.push(h); g.append(h); }
+  for (let i = 0; i < 42; i++) {
+    const c = el('button', 'cell');
+    c.setAttribute('role', 'gridcell');
+    c.tabIndex = -1;
+    c.g = el('span', 'g');
+    c.l = el('span', 'l');
+    c.x = el('span', 'x');
+    c.append(c.g, c.l, c.x);
+    c.onclick = () => select(Number(c.dataset.n));
+    cells.push(c);
+    g.append(c);
+  }
+}
+
+function renderGrid() {
+  heads.forEach((h, i) => {
+    const wd = (S.week + i) % 7;
+    h.textContent = list('wd')[wd];
+    h.className = 'wd' + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '');
+  });
+  const days = monthGrid(view.y, view.m, S.week);
+  cells.forEach((c, i) => {
+    const n = days[i], s = fromDayNum(n), l = toLunar(n), t = termOn(n), f = festivals(n), wd = weekday(n);
+    const lunarFest = f.find(k => k.startsWith('f_')), tag = lunarFest || (t >= 0 ? null : f[0]);
+    c.dataset.n = n;
+    c.g.textContent = s.d;
+    c.l.textContent = cellLunarText(l);
+    c.l.className = 'l' + (l && l.day === 1 ? ' first' : '');
+    c.x.textContent = tag ? tr(tag) : t >= 0 ? list('terms')[t] : '';
+    c.x.className = 'x ' + (tag ? 'fest' : 'term');
+    c.className = 'cell' + (s.m !== view.m ? ' other' : '') + (wd === 0 ? ' sun' : wd === 6 ? ' sat' : '') +
+      (n === today ? ' today' : '') + (n === sel ? ' sel' : '');
+    c.tabIndex = n === sel ? 0 : -1;
+    c.setAttribute('aria-selected', n === sel ? 'true' : 'false');
+    c.title = daySummary(n);
+    c.setAttribute('aria-label', c.title);
+  });
+  $('year').value = view.y;
+  $('month').value = view.m;
+  $('monthInfo').textContent = $('monthInfo').title = monthInfo(view.y, view.m);
+  const v = view.y * 12 + view.m - 1;
+  $('prev').disabled = v <= VIEW_MIN;
+  $('next').disabled = v >= VIEW_MAX;
+}
+
+function go(v) {
+  v = Math.max(VIEW_MIN, Math.min(VIEW_MAX, v));
+  view = { y: Math.floor(v / 12), m: (v % 12) + 1 };
+  renderGrid();
+}
+
+function select(n, focus) {
+  const lo = dayNum(YEAR_MIN, 1, 1), hi = dayNum(YEAR_MAX, 12, 31);
+  sel = Math.max(lo, Math.min(hi, n));
+  const s = fromDayNum(sel);
+  view = { y: s.y, m: s.m };
+  renderGrid();
+  renderDay();
+  if (focus) { const c = cells.find(x => Number(x.dataset.n) === sel); if (c) c.focus(); }
+}
+
+// ---------- this day ----------
+function renderDay() {
+  const n = sel, s = fromDayNum(n), l = toLunar(n);
+  $('dDate').textContent = tr('dateOnly', s.y, list('months')[s.m - 1], s.d);
+  $('dWeek').textContent = list('wdLong')[weekday(n)] + ' · ' + rocText(s.y);
+  $('dLunar').textContent = l ? tr('lunarShort', lunarMonthName(l.month, l.leap), lunarDayName(l.day)) : tr('none');
+  $('dLunarYear').textContent = l ? tr('lunarYear', yearCycle(l.year), zodiac(l.year)) + ' · ' + tr(l.days === 30 ? 'bigMonth' : 'smallMonth') : tr('errRange');
+  const fx = festivalNodes(n), nt = nextTerm(n);
+  rows($('dRows'), [
+    [tr('rowGanzhi'), l ? tr('ganzhiLine', yearCycle(l.year), dayCycle(n)) : tr('ganzhiLine', '—', dayCycle(n))],
+    [tr('rowTerm'), fx.term],
+    [tr('rowNextTerm'), nt ? termDateText(nt, n) : tr('none')],
+    [tr('rowFestival'), fx.fest],
+  ]);
+}
+
+// ---------- pickers ----------
+function makePicker(root, kindRoot, onChange) {
+  const p = { kind: 'solar', era: 'ad' };
+  const era = el('select'), year = el('input'), month = el('select'), day = el('select');
+  year.inputMode = 'numeric';
+  year.maxLength = 4;
+  era.setAttribute('aria-label', 'Era');
+  month.setAttribute('aria-label', 'Month');
+  day.setAttribute('aria-label', 'Day');
+  root.append(era, year, month, day);
+  const kinds = [...kindRoot.querySelectorAll('[data-kind]')];
+
+  function fillEra() {
+    era.replaceChildren(new Option(tr('eraAd'), 'ad'), new Option(tr('eraRoc'), 'roc'));
+    era.value = p.era;
+    year.setAttribute('aria-label', tr('yearLabel'));
+  }
+  // Rebuilds the month and day lists for the typed year, keeping what still fits.
+  function rebuild() {
+    const y = pickYear(year.value, p.era);
+    const choices = y.error ? [] : monthChoices(p.kind, y.year);
+    const keep = month.value, has = v => choices.some(c => c.value === v);
+    month.replaceChildren(...choices.map(c => new Option(c.label, c.value)));
+    if (choices.length) {
+      const regular = String(parseInt(keep, 10));  // a leap month that's gone: its regular month
+      month.value = has(keep) ? keep : has(regular) ? regular : choices[0].value;
+    }
+    const count = choices.length ? dayCount(p.kind, y.year, month.value) : 0, keepDay = Number(day.value) || 1;
+    day.replaceChildren(...Array.from({ length: count }, (_, i) => new Option(dayLabel(p.kind, i + 1), String(i + 1))));
+    if (count) day.value = String(Math.min(keepDay, count));
+    month.disabled = day.disabled = !count;
+  }
+  p.result = () => {
+    const y = pickYear(year.value, p.era);
+    if (y.error) return y;
+    return resolvePick(p.kind, y.year, month.value, Number(day.value));
+  };
+  // Shows day n (as `kind`).
+  p.set = (n, kind) => {
+    if (kind) p.kind = kind;
+    const v = pickOf(p.kind, n);
+    if (!v) return;
+    if (v.year < 1912) p.era = 'ad';
+    year.value = p.era === 'roc' ? v.year - 1911 : v.year;
+    era.value = p.era;
+    month.replaceChildren();
+    rebuild();
+    month.value = v.value;
+    rebuild();
+    day.value = String(v.day);
+    kinds.forEach(b => b.setAttribute('aria-checked', b.dataset.kind === p.kind ? 'true' : 'false'));
+  };
+  p.relabel = () => {
+    const r = p.result();
+    fillEra();
+    if (!r.error) p.set(r.day);
+    else rebuild();
+  };
+  kinds.forEach(b => b.onclick = () => {
+    if (b.dataset.kind === p.kind) return;
+    const r = p.result();
+    p.kind = b.dataset.kind;
+    if (!r.error && pickOf(p.kind, r.day)) p.set(r.day);
+    else { rebuild(); kinds.forEach(x => x.setAttribute('aria-checked', x === b ? 'true' : 'false')); }
+    onChange();
+  });
+  era.onchange = () => {
+    const y = pickYear(year.value, p.era), to = era.value;
+    if (!y.error) {
+      if (to === 'roc' && y.year < 1912) { era.value = p.era; return toast(tr('errRoc'), true); }
+      year.value = to === 'roc' ? y.year - 1911 : y.year;
+    }
+    p.era = to;
+    rebuild();
+    onChange();
+  };
+  year.oninput = () => { rebuild(); onChange(); };
+  month.onchange = () => { rebuild(); onChange(); };
+  day.onchange = onChange;
+  fillEra();
+  return p;
+}
+
+let cv = null, ag = null;
+function renderConvert() {
+  const r = cv.result();
+  $('cvErr').textContent = r.error ? tr(r.error) : '';
+  $('cvShow').disabled = !!r.error;
+  if (r.error) return $('cvOut').replaceChildren();
+  const n = r.day, s = fromDayNum(n), l = toLunar(n), fx = festivalNodes(n);
+  rows($('cvOut'), [
+    [tr('rowSolar'), solarText(n)],
+    [tr('rowRoc'), rocText(s.y)],
+    [tr('rowLunar'), lunarText(l)],
+    [tr('rowZodiac'), zodiac(l.year)],
+    [tr('rowGanzhi'), tr('ganzhiLine', yearCycle(l.year), dayCycle(n))],
+    [tr('rowTerm'), fx.term],
+    [tr('rowFestival'), fx.fest],
+  ]);
+}
+
+function renderAge() {
+  let r = ag.result();
+  if (!r.error && r.day > today) r = { error: 'errFuture' };
+  $('agErr').textContent = r.error ? tr(r.error) : '';
+  if (r.error) return $('agOut').replaceChildren();
+  const b = r.day, l = toLunar(b), nominal = nominalAge(b, today), ns = nextSolarBirthday(b, today), nl = nextLunarBirthday(b, today);
+  const date = n => { const s = fromDayNum(n); return tr('dateOnly', s.y, list('months')[s.m - 1], s.d); };
+  const when = x => x ? tr('nextOn', date(x.day), daysAway(x.day - today)) : tr('none');
+  rows($('agOut'), [
+    [tr('rowAge'), tr('ageValue', fullAge(b, today))],
+    [tr('rowNominal'), nominal === null ? tr('none') : tr('ageValue', nominal)],
+    [tr('rowZodiac'), zodiac(l.year) + ' · ' + yearCycle(l.year)],
+    [tr('rowBornSolar'), solarText(b)],
+    [tr('rowBornLunar'), lunarText(l)],
+    [tr('rowNextSolar'), when(ns)],
+    [tr('rowNextLunar'), when(nl)],
+  ]);
+}
+
+// ---------- the rest ----------
+function showTab(tab, save) {
+  S.tab = tab;
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+  ['day', 'convert', 'age'].forEach(t => { $('p-' + t).hidden = t !== tab; });
+  if (save) send('set:tab=' + tab);
 }
 
 function applyLanguage() {
   document.documentElement.lang = lang;
   document.title = tr('appName');
   document.querySelectorAll('[data-t]').forEach(e => { e.textContent = tr(e.dataset.t); });
-  $('hello').textContent = tr('hello', tr('appName'));
+  document.querySelectorAll('[data-tip]').forEach(e => { e.title = tr(e.dataset.tip); e.setAttribute('aria-label', tr(e.dataset.tip)); });
+  $('year').replaceChildren(...Array.from({ length: YEAR_MAX - YEAR_MIN + 1 }, (_, i) => new Option(tr('yearOpt', YEAR_MIN + i), String(YEAR_MIN + i))));
+  $('month').replaceChildren(...list('months').map((m, i) => new Option(m, String(i + 1))));
+  $('foot').textContent = 'v' + (B ? B.version : '') + ' · ' + tr('range');
+}
+
+function renderAll() {
+  renderGrid();
+  renderDay();
+  renderConvert();
+  renderAge();
 }
 
 function receive(m) {
   if (m.t === 'boot') {
+    const first = !B;
     B = m;
+    S = Object.assign({}, S, m.settings);
     setLanguage(m.ui);
-    $('lang').value = m.lang;
+    $('lang').value = S.lang;
+    $('week').value = String(S.week);
     applyLanguage();
+    if (first) {
+      today = sel = todayNum();
+      view = { y: fromDayNum(today).y, m: fromDayNum(today).m };
+      cv = makePicker($('cvPick'), $('cvKind'), renderConvert);
+      ag = makePicker($('agPick'), $('agKind'), renderAge);
+      cv.set(today, 'solar');
+      ag.set(dayNum(2000, 1, 1), 'solar');
+    } else {
+      cv.relabel();
+      ag.relabel();
+    }
+    showTab(S.tab === 'convert' || S.tab === 'age' ? S.tab : 'day');
+    renderAll();
     document.body.classList.remove('loading');
+  } else if (m.t === 'toast') {
+    toast(tr(m.key), true);
   }
 }
 
+buildGrid();
+$('prev').onclick = () => go(view.y * 12 + view.m - 2);
+$('next').onclick = () => go(view.y * 12 + view.m);
+$('year').onchange = () => go(Number($('year').value) * 12 + view.m - 1);
+$('month').onchange = () => go(view.y * 12 + Number($('month').value) - 1);
+$('today').onclick = () => select(today, true);
+$('week').onchange = () => { S.week = Number($('week').value); send('set:week=' + S.week); renderGrid(); };
 $('lang').onchange = () => send('lang:' + $('lang').value);
-document.addEventListener('keydown', e => { if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) e.preventDefault(); });
+document.querySelectorAll('[role=tab]').forEach(b => { b.onclick = () => showTab(b.dataset.tab, true); });
+$('copy').onclick = () => { send('copy:' + daySummary(sel)); toast(tr('copied')); };
+$('cvShow').onclick = () => { const r = cv.result(); if (!r.error) { showTab('day', true); select(r.day, true); } };
+$('grid').addEventListener('keydown', e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+  if (step) { e.preventDefault(); select(sel + step, true); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) { e.preventDefault(); return; }
+  if (/^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+  const s = fromDayNum(sel);
+  const move = months => { const v = s.y * 12 + s.m - 1 + months, y = Math.floor(v / 12), m = (v % 12) + 1; select(dayNum(y, m, Math.min(s.d, monthLength(y, m))), true); };
+  if (e.key === 'PageUp') { e.preventDefault(); move(-1); }
+  else if (e.key === 'PageDown') { e.preventDefault(); move(1); }
+  else if (e.key === 'Home') { e.preventDefault(); select(today, true); }
+});
+// A new day while the app stays open.
+setInterval(() => {
+  const t = todayNum();
+  if (!B || t === today) return;
+  if (sel === today) sel = t;
+  today = t;
+  renderAll();
+}, 30000);
 document.addEventListener('dragover', e => e.preventDefault());
 document.addEventListener('drop', e => e.preventDefault());
 if (host) host.addEventListener('message', e => receive(e.data));

@@ -55,23 +55,56 @@ inline void Json(std::string& o, std::string_view s) {
 }
 
 // settings.txt: key=value lines. Unknown keys are ignored, so an older app reads a newer file.
-// A new setting: add it to Settings, LoadSettings and SaveSettings (and the page).
+// A new setting: add it to Settings, SetValue, SaveSettings and SettingsJson (and the page).
 struct Settings {
   std::string lang = "auto";  // auto (follow Windows), en or zh-TW
+  int week = 0;               // the first day of the week: 0 Sunday, 1 Monday
+  std::string tab = "day";    // the side panel shown: day, convert or age
 };
+
+// Sets one setting from its key and text; false (and nothing changed) if either isn't right.
+inline bool SetValue(Settings& s, std::string_view k, std::string_view v) {
+  k = Trim(k);
+  v = Trim(v);
+  if (k == "lang") {
+    s.lang = v == "en" || v == "zh-TW" ? std::string(v) : "auto";
+    return true;
+  }
+  if (k == "week") {
+    if (v != "0" && v != "1") return false;
+    s.week = v == "1";
+    return true;
+  }
+  if (k == "tab") {
+    if (v != "day" && v != "convert" && v != "age") return false;
+    s.tab = std::string(v);
+    return true;
+  }
+  return false;
+}
 
 inline Settings LoadSettings(std::string_view text) {
   Settings s;
   for (auto line : Lines(text)) {
-    line = Trim(line);
     const size_t eq = line.find('=');
-    if (eq == std::string_view::npos) continue;
-    const std::string_view k = Trim(line.substr(0, eq)), v = Trim(line.substr(eq + 1));
-    if (k == "lang") s.lang = v == "en" || v == "zh-TW" ? std::string(v) : "auto";
+    if (eq != std::string_view::npos) SetValue(s, line.substr(0, eq), line.substr(eq + 1));
   }
   return s;
 }
 
-inline std::string SaveSettings(const Settings& s) { return "lang=" + s.lang + "\n"; }
+inline std::string SaveSettings(const Settings& s) {
+  return "lang=" + s.lang + "\nweek=" + (s.week ? "1" : "0") + "\ntab=" + s.tab + "\n";
+}
+
+// The settings as the page gets them.
+inline std::string SettingsJson(const Settings& s) {
+  std::string o = "{\"lang\":";
+  Json(o, s.lang);
+  o += ",\"week\":";
+  o += s.week ? '1' : '0';
+  o += ",\"tab\":";
+  Json(o, s.tab);
+  return o + "}";
+}
 
 }  // namespace core

@@ -30,10 +30,24 @@ int main() {
   CHECK(Lines("a\nb").size() == 2 && Lines("").empty());
 
   CHECK(LoadSettings("").lang == "auto");
+  CHECK(LoadSettings("").week == 0 && LoadSettings("").tab == "day");
   CHECK(LoadSettings("lang=zh-TW\r\n").lang == "zh-TW");
   CHECK(LoadSettings("lang=fr").lang == "auto");
-  CHECK(LoadSettings(SaveSettings({"en"})).lang == "en");
   CHECK(LoadSettings("junk\nother=1\nlang = en").lang == "en");
+  CHECK(LoadSettings("week=1\r\ntab=age\r\n").week == 1 && LoadSettings("tab=age").tab == "age");
+  CHECK(LoadSettings("week=2\ntab=x").week == 0 && LoadSettings("tab=x").tab == "day");
+
+  Settings s;
+  s.lang = "en";
+  s.week = 1;
+  s.tab = "convert";
+  const Settings r = LoadSettings(SaveSettings(s));
+  CHECK(r.lang == "en" && r.week == 1 && r.tab == "convert");
+  CHECK(SettingsJson(s) == "{\"lang\":\"en\",\"week\":1,\"tab\":\"convert\"}");
+  CHECK(!SetValue(s, "week", "yes") && s.week == 1);
+  CHECK(!SetValue(s, "tab", "") && s.tab == "convert");
+  CHECK(!SetValue(s, "colour", "red"));
+  CHECK(SetValue(s, " week ", " 0 ") && s.week == 0);
 
   std::printf("%d passed, %d failed\n", g_pass, g_fail);
   return g_fail ? 1 : 0;

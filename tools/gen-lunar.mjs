@@ -278,8 +278,9 @@ export function dataLines() {
   let terms = '';
   for (let y = FIRST_YEAR + 1; y <= LAST_YEAR; y++) terms += termDigits(y);
   return [
-    `const LUNAR_START = '${first}';  // 正月初一 of ${FIRST_YEAR}; made by tools/gen-lunar.mjs`,
+    `const LUNAR_START = '${first}';  // 正月初一 of ${FIRST_YEAR}`,
     `const LUNAR_YEARS = '${years.map(encodeYear).join('')}';`,
+    `const TERM_BASE = [${TERM_BASE.join(', ')}];`,
     `const SOLAR_TERMS = '${terms}';  // ${FIRST_YEAR + 1}-${LAST_YEAR}`,
   ];
 }
