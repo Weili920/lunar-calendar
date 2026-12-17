@@ -1,4 +1,4 @@
-# Draws res\app.ico: a rounded square in the app's colors with a white ring, as PNG images from 16 to 256 px.
+# Draws res\app.ico: a rounded square in the app's red with a white crescent moon, as PNG images from 16 to 256 px.
 # Rerun after changing the design, then rebuild.
 #   powershell -ExecutionPolicy Bypass -File tools\make-icon.ps1
 # ASCII-only on purpose: PowerShell 5.1 reads a BOM-less .ps1 as the ANSI codepage.
@@ -32,10 +32,16 @@ foreach ($s in $sizes) {
     $fill = New-Object System.Drawing.Drawing2D.LinearGradientBrush $rect, $top, $bottom, ([single]60)
     $g.FillPath($fill, $path)
 
-    # A white ring: replace it with the app's own sign.
-    $pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), ([single]($w * 0.11))
-    $k = $w * 0.24
-    $g.DrawEllipse($pen, $w * 0.5 - $k, $w * 0.5 - $k, 2 * $k, 2 * $k)
+    # A white crescent moon: a disc with an offset disc cut out of it.
+    $k = $w * 0.3
+    $moon = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $moon.AddEllipse($w * 0.47 - $k, $w * 0.5 - $k, 2 * $k, 2 * $k)
+    $c = $w * 0.25
+    $cut = New-Object System.Drawing.Drawing2D.GraphicsPath
+    $cut.AddEllipse($w * 0.63 - $c, $w * 0.39 - $c, 2 * $c, 2 * $c)
+    $region = New-Object System.Drawing.Region $moon
+    $region.Exclude($cut)
+    $g.FillRegion([System.Drawing.Brushes]::White, $region)
 
     $g.Dispose()
     $ms = New-Object System.IO.MemoryStream

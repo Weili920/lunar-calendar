@@ -584,6 +584,8 @@ function renderGrid() {
     c.title = daySummary(n);
     c.setAttribute('aria-label', c.title);
   });
+  // Tab reaches the selected day, or the 1st when the selection is on another page.
+  if (!cells.some(c => c.tabIndex === 0)) cells.find(c => Number(c.dataset.n) === dayNum(view.y, view.m, 1)).tabIndex = 0;
   $('year').value = view.y;
   $('month').value = view.m;
   $('monthInfo').textContent = $('monthInfo').title = monthInfo(view.y, view.m);
@@ -810,7 +812,8 @@ $('copy').onclick = () => { send('copy:' + daySummary(sel)); toast(tr('copied'))
 $('cvShow').onclick = () => { const r = cv.result(); if (!r.error) { showTab('day', true); select(r.day, true); } };
 $('grid').addEventListener('keydown', e => {
   const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-  if (step) { e.preventDefault(); select(sel + step, true); }
+  const from = e.target.dataset && e.target.dataset.n !== undefined ? Number(e.target.dataset.n) : sel;  // the focused day
+  if (step) { e.preventDefault(); select(from + step, true); }
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'F5' || (e.ctrlKey && /^[rpfgu]$/i.test(e.key))) { e.preventDefault(); return; }

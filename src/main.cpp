@@ -29,7 +29,7 @@ constexpr wchar_t kDataName[] = L"LunarCalendar";  // %LOCALAPPDATA%\LunarCalend
 constexpr COLORREF kBg = RGB(14, 16, 20);         // the page's background (--bg): no white flash
 constexpr int kUiResource = 2;                    // res/app.rc
 // Client sizes in CSS pixels: on first opening, and the smallest the page lays out well in.
-constexpr int kStartW = 1000, kStartH = 680, kMinW = 640, kMinH = 440;
+constexpr int kStartW = 1000, kStartH = 680, kMinW = 760, kMinH = 540;
 
 constexpr UINT WM_APP_RUN = WM_APP + 1;   // lParam: a std::function<void()>* to run on the UI thread
 constexpr UINT WM_APP_SHOW = WM_APP + 2;  // another copy was started: show this one instead
