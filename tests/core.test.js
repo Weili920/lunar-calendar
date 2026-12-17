@@ -8,7 +8,7 @@ const { execFileSync } = require('child_process');
 const assert = require('assert/strict');
 
 const root = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'src', 'ui.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'src', 'ui.html'), 'utf8').replace(/\r\n/g, '\n');  // CRLF on a Windows checkout
 const from = html.indexOf('// ---------- core (pure: no DOM) ----------');
 const to = html.indexOf('// ---------- page ----------');
 assert.ok(from > 0 && to > from, 'marker lines not found in src/ui.html');
